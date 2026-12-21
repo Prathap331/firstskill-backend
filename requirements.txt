@@ -1,0 +1,6 @@
+fastapi 
+uvicorn
+razorpay
+pydantic-settings
+supabase
+python-dotenv
