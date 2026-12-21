@@ -1,7 +1,6 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 class About(BaseModel):
-    model_config = ConfigDict(extra="allow")
     name:str|None = None
     symptoms : list[str] | None = None
     duration : str | None = None
@@ -9,20 +8,16 @@ class About(BaseModel):
     seenBefore : bool | None = None
 
 class Psychologist(BaseModel):
-    model_config = ConfigDict(extra="allow")
     name: str | None = None
     psychologistId: str | None = None
 
-
 class SlotTime(BaseModel):
-    model_config = ConfigDict(extra="allow")
     from_time : str | None = None
     to_time : str | None = None
 
-
 class BookingSession(BaseModel):
     HelpWith: str
-    about: str
+    about: About
     psychologist: Psychologist
     time: SlotTime
     psychologist_id: str
