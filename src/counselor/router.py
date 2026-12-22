@@ -1,13 +1,11 @@
 from fastapi import APIRouter,HTTPException
-from src.counselor.service import get_all_counselors , update_counselor_data
+from src.counselor.service import get_all_counselors , update_counselor_data,get_conselors
 from src.counselor.schema import CounselorUpdateRequest
 router = APIRouter(prefix="/conselor", tags=["Conselors"])
-
 
 @router.get("/get-conselors")
 def get_conselors():
     return get_all_counselors()
-
 
 @router.put("/update-counselor")
 async def update_counselor_endpoint(payload: CounselorUpdateRequest):
@@ -22,4 +20,6 @@ async def update_counselor_endpoint(payload: CounselorUpdateRequest):
         
     return {"status": "success", "data": result}
 
-
+@router.get("/get-conselor")
+def get_conselor_data(conselor_id):
+    return get_conselors(conselor_id)

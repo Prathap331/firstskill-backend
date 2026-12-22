@@ -1,5 +1,6 @@
 from typing import Any
 from src.dbconfig import supabase_client
+from fastapi import HTTPException
 
 async def get_all_counselors():
 
@@ -8,8 +9,58 @@ async def get_all_counselors():
         return response.data
 
     except Exception as e:
-
         print(e)
+
+
+
+
+
+
+
+
+
+async def get_counselors_availability(counselor_id:str):
+
+    try: 
+        response = (
+            supabase_client.table("counseller_profiles")
+            .select("Availability, bookings")
+            .eq("id",counselor_id)
+            .execute()
+        )
+
+        if not response.data:
+            raise HTTPException(status_code=404, detail="Counsellor profile not found")
+
+        data = response.data
+        bookings = data.get("bookings") or {}
+        availability = data.get("Availability") or {}
+
+        booked_ids = {b["id"] for b in bookings if "id" in b}
+
+        unbooked_slots = [
+            slot for slot in availability if slot.get("id") not in booked_ids
+        ]
+
+        return unbooked_slots
+
+
+    except Exception as e:
+        print(e)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 ARRAY_COLUMNS = {"specialist_programs", "languages", "qualifications_training"}
