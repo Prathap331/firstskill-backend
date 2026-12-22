@@ -12,13 +12,13 @@ def create_booking(req:BookingSession) -> dict:
         "time" : req.time.model_dump(),
         "psychologist" : req.psychologist.model_dump(),
         "psychologist_id" : req.psychologist_id,
-        "user_id": req.userId
+        "user_id": req.user_id
     }).execute()
 
     profile_res = (
         supabase_client.table("user_profiles")
         .select("bookings")
-        .eq("id", req.userId)  
+        .eq("id", req.user_id)  
         .single()
         .execute()
     )
@@ -30,22 +30,22 @@ def create_booking(req:BookingSession) -> dict:
 
     existing_bookings.append({
         "help_with": req.HelpWith,
-        "user_about": req.about,
-        "time" : req.time,
-        "psychologist" : req.psychologist,
+        "user_about": req.about.model_dump(),
+        "time" : req.time.model_dump(),
+        "psychologist" : req.psychologist.model_dump(),
         "psychologist_id" : req.psychologist_id,
-        "user_id": req.userId
+        "user_id": req.user_id
     })
 
     supabase_client.table("user_profiles").update({
         "bookings": existing_bookings
-    }).eq("id", req.userId).execute()
+    }).eq("id", req.user_id).execute()
 
 
     return {
          "ok" : True,
          "time" : req.time,
-         "userId" : req.userId,
+         "userId" : req.user_id,
          "psychologistId" : req.psychologist_id
     }
 
