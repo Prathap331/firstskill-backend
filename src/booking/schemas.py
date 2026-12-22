@@ -13,6 +13,7 @@ class Psychologist(BaseModel):
 
 class SlotTime(BaseModel):
     id : str | None = None
+    day : str | None = None
     from_time : str | None = None
     to_time : str | None = None
 
