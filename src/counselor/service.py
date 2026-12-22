@@ -17,8 +17,6 @@ async def get_all_counselors():
 
 
 
-
-
 async def get_counselors_availability(counselor_id:str):
 
     try: 
@@ -36,21 +34,17 @@ async def get_counselors_availability(counselor_id:str):
         bookings = data.get("bookings") or {}
         availability = data.get("Availability") or {}
 
-        booked_ids = {b["id"] for b in bookings if "id" in b}
+        booked_ids =  {b["id"] for b in bookings if "id" in b}
 
         unbooked_slots = [
             slot for slot in availability if slot.get("id") not in booked_ids
-        ]
+        ] 
 
         return unbooked_slots
 
 
     except Exception as e:
         print(e)
-
-
-
-
 
 
 
