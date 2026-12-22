@@ -13,7 +13,13 @@ GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
 GOOGLE_REFRESH_TOKEN = os.getenv("GOOGLE_REFRESH_TOKEN")
 
 
-def add_to_google_calendar(from_time: str, to_time: str, summary: str, description: str) -> str:
+def add_to_google_calendar(
+    from_time: str,
+    to_time: str,
+    summary: str,
+    description: str,
+    user_email: str
+) -> str:
     creds = Credentials(
         token=None,
         refresh_token=GOOGLE_REFRESH_TOKEN,
@@ -29,36 +35,33 @@ def add_to_google_calendar(from_time: str, to_time: str, summary: str, descripti
         "description": description,
         "start": {"dateTime": from_time},
         "end": {"dateTime": to_time},
+        "attendees": [{"email": user_email}],
     }
 
-    created_event = service.events().insert(calendarId="primary", body=event).execute()
+    created_event = service.events().insert(
+        calendarId="primary",
+        body=event,
+        sendUpdates="all"
+    ).execute()
+
     return created_event.get("htmlLink")
 
 
 def create_booking(req: BookingSession) -> dict:
-    calendar_link = add_to_google_calendar(
-        from_time=req.time.from_time,
-        to_time=req.time.to_time,
-        summary=f"Counseling Session: {req.HelpWith}",
-        description=f"User ID: {req.user_id} | Topic: {req.HelpWith}"
-    )
-
-    supabase_client.table("bookings").insert({
-        "help_with": req.HelpWith,
-        "user_about": req.about.model_dump(),
-        "time": req.time.model_dump(),
-        "psychologist": req.psychologist.model_dump(),
-        "psychologist_id": req.psychologist_id,
-        "user_id": req.user_id
-    }).execute()
-
     profile_res = (
         supabase_client.table("user_profiles")
-        .select("bookings")
+        .select("bookings, email")
         .eq("id", req.user_id)
         .single()
         .execute()
     )
+
+    if not profile_res.data:
+        raise HTTPException(status_code=404, detail="User profile not found")
+
+    user_email = profile_res.data.get("email")
+    if not user_email:
+        raise HTTPException(status_code=400, detail="User email not found in profile")
 
     counseller_res = (
         supabase_client.table("counseller_profiles")
@@ -71,15 +74,29 @@ def create_booking(req: BookingSession) -> dict:
     if not counseller_res.data:
         raise HTTPException(status_code=404, detail="Counsellor profile not found")
 
+    calendar_link = add_to_google_calendar(
+        from_time=req.time.from_time,
+        to_time=req.time.to_time,
+        summary=f"Counseling Session: {req.HelpWith}",
+        description=f"User ID: {req.user_id} | Topic: {req.HelpWith}",
+        user_email=user_email
+    )
+
+    supabase_client.table("bookings").insert({
+        "help_with": req.HelpWith,
+        "user_about": req.about.model_dump(),
+        "time": req.time.model_dump(),
+        "psychologist": req.psychologist.model_dump(),
+        "psychologist_id": req.psychologist_id,
+        "user_id": req.user_id
+    }).execute()
+
     counseller_existing_bookings = counseller_res.data.get("bookings") or []
     counseller_existing_bookings.append(req.time.model_dump())
 
     supabase_client.table("counseller_profiles").update({
         "bookings": counseller_existing_bookings
     }).eq("user_id", req.psychologist_id).execute()
-
-    if not profile_res.data:
-        raise HTTPException(status_code=404, detail="User profile not found")
 
     existing_bookings = profile_res.data.get("bookings") or []
     existing_bookings.append({
