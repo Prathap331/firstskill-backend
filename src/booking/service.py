@@ -34,7 +34,7 @@ def create_booking(req:BookingSession) -> dict:
 
     counseller_existing_bookings = counseller_res.data.get("bookings") or []
 
-    counseller_existing_bookings.append(req.time)
+    counseller_existing_bookings.append(req.time.model_dump())
 
     supabase_client.table("counseller_profiles").update({"bookings": counseller_existing_bookings}).eq("id", req.psychologist_id).execute()
 
