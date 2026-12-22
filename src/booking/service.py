@@ -12,7 +12,6 @@ GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
 GOOGLE_REFRESH_TOKEN = os.getenv("GOOGLE_REFRESH_TOKEN")
 
-
 def add_to_google_calendar(
     from_time: str,
     to_time: str,
@@ -20,22 +19,35 @@ def add_to_google_calendar(
     description: str,
     user_email: str
 ) -> str:
+
     creds = Credentials(
         token=None,
         refresh_token=GOOGLE_REFRESH_TOKEN,
-        token_uri="https://googleapis.com",
+        token_uri="https://oauth2.googleapis.com/token",
         client_id=GOOGLE_CLIENT_ID,
         client_secret=GOOGLE_CLIENT_SECRET,
+        scopes=["https://www.googleapis.com/auth/calendar.events"],
     )
 
-    service = build("calendar", "v3", credentials=creds)
+    service = build(
+        "calendar",
+        "v3",
+        credentials=creds,
+        cache_discovery=False
+    )
 
     event = {
         "summary": summary,
         "description": description,
-        "start": {"dateTime": from_time},
-        "end": {"dateTime": to_time},
-        "attendees": [{"email": user_email}],
+        "start": {
+            "dateTime": from_time,
+        },
+        "end": {
+            "dateTime": to_time,
+        },
+        "attendees": [
+            {"email": user_email}
+        ],
     }
 
     created_event = service.events().insert(
@@ -45,7 +57,6 @@ def add_to_google_calendar(
     ).execute()
 
     return created_event.get("htmlLink")
-
 
 def create_booking(req: BookingSession) -> dict:
     profile_res = (
@@ -74,13 +85,13 @@ def create_booking(req: BookingSession) -> dict:
     if not counseller_res.data:
         raise HTTPException(status_code=404, detail="Counsellor profile not found")
 
-    # calendar_link = add_to_google_calendar(
-    #     from_time=req.time.from_time,
-    #     to_time=req.time.to_time,
-    #     summary=f"Counseling Session: {req.HelpWith}",
-    #     description=f"User ID: {req.user_id} | Topic: {req.HelpWith}",
-    #     user_email=user_email
-    # )
+    calendar_link = add_to_google_calendar(
+        from_time=req.time.from_time,
+        to_time=req.time.to_time,
+        summary=f"Counseling Session: {req.HelpWith}",
+        description=f"User ID: {req.user_id} | Topic: {req.HelpWith}",
+        user_email=user_email
+    )
 
     supabase_client.table("bookings").insert({
         "help_with": req.HelpWith,
@@ -117,5 +128,5 @@ def create_booking(req: BookingSession) -> dict:
         "time": req.time,
         "userId": req.user_id,
         "psychologistId": req.psychologist_id,
-        # "calendarLink": calendar_link
+        "calendarLink": calendar_link
     }
