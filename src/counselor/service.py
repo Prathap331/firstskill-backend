@@ -19,7 +19,7 @@ async def get_counselors_availability(counselor_id:str):
         response = (
             supabase_client.table("counseller_profiles")
             .select("Availability, bookings")
-            .eq("id",counselor_id)
+            .eq("user_id",counselor_id)
             .execute()
         )
 
@@ -65,7 +65,7 @@ async def update_counselor_data(psychologistId: str, col_name: str, data: Any):
             existing = await (
                 supabase_client.table("counseller_profiles")
                 .select(col_name)
-                .eq("id", psychologistId)
+                .eq("user_id", psychologistId)
                 .single()
                 .execute()
             )
