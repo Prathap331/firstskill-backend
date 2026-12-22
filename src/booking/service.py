@@ -8,9 +8,9 @@ def create_booking(req:BookingSession) -> dict:
        
     supabase_client.table("bookings").insert({
         "help_with": req.HelpWith,
-        "user_about": req.about,
-        "time" : req.time,
-        "psychologist" : req.psychologist,
+        "user_about": req.about.model_dump(),
+        "time" : req.time.model_dump(),
+        "psychologist" : req.psychologist.model_dump(),
         "psychologist_id" : req.psychologist_id,
         "userId": req.userId
     }).execute()
