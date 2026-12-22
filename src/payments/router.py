@@ -6,7 +6,7 @@ router = APIRouter(prefix="/payments", tags=["Payments"])
 
 @router.post("/create-order")
 def create_payment_order(payload: CreateOrderRequest):
-    return create_order(amount=payload.amount, userId=payload.userId)
+    return create_order(payload)
 
 
 @router.post("/webhook")
