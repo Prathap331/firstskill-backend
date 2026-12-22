@@ -21,3 +21,5 @@ async def update_counselor_endpoint(payload: CounselorUpdateRequest):
         raise HTTPException(status_code=400, detail="Failed to update counselor data")
         
     return {"status": "success", "data": result}
+
+

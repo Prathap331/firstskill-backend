@@ -21,6 +21,23 @@ def create_booking(req:BookingSession) -> dict:
         .execute()
     )
 
+    counseller_res = (
+        supabase_client.table("counseller_profiles")
+        .select("bookings")
+        .eq("id", req.psychologist_id)  
+        .single()
+        .execute()
+    )
+
+    if not counseller_res.data:
+        raise HTTPException(status_code=404, detail="Counsellor profile not found")
+
+    counseller_existing_bookings = counseller_res.data.get("bookings") or []
+
+    counseller_existing_bookings.append(req.time)
+
+    supabase_client.table("counseller_profiles").update({"bookings": counseller_existing_bookings}).eq("id", req.psychologist_id).execute()
+
     if not profile_res.data:
         return HTTPException(status_code=404, detail="User profile not found")
 
@@ -38,7 +55,6 @@ def create_booking(req:BookingSession) -> dict:
     supabase_client.table("user_profiles").update({
         "bookings": existing_bookings
     }).eq("id", req.user_id).execute()
-
 
     return {
          "ok" : True,
