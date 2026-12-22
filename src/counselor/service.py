@@ -4,7 +4,7 @@ from src.dbconfig import supabase_client
 async def get_all_counselors():
 
     try:
-        response = supabase_client.table("psychologists").select("*").execute()
+        response = supabase_client.table("counseller_profiles").select("*").execute()
         return response.data
 
     except Exception as e:
@@ -18,7 +18,7 @@ async def update_counselor_data(psychologistId: str, col_name: str, data: Any):
     try:
         if col_name == "metrics":
             existing = await (
-                supabase_client.table("psychologists")
+                supabase_client.table("counseller_profiles")
                 .select(col_name)
                 .eq("id", psychologistId)
                 .single()
@@ -34,7 +34,7 @@ async def update_counselor_data(psychologistId: str, col_name: str, data: Any):
 
         elif col_name in ARRAY_COLUMNS:
             existing = await (
-                supabase_client.table("psychologists")
+                supabase_client.table("counseller_profiles")
                 .select(col_name)
                 .eq("id", psychologistId)
                 .single()
@@ -54,7 +54,7 @@ async def update_counselor_data(psychologistId: str, col_name: str, data: Any):
             updated_value = data
 
         response = await (
-            supabase_client.table("psychologists")
+            supabase_client.table("counseller_profiles")
             .update({col_name: updated_value})
             .eq("id", psychologistId)
             .execute()
