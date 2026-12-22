@@ -21,5 +21,5 @@ async def update_counselor_endpoint(payload: CounselorUpdateRequest):
     return {"status": "success", "data": result}
 
 @router.get("/get-conselor")
-def get_conselor_availability_data(conselor_id):
-    return get_counselors_availability(conselor_id)
+async def get_conselor_availability_data(conselor_id):
+    return await get_counselors_availability(conselor_id)
