@@ -18,28 +18,30 @@ async def get_counselors_availability(counselor_id:str):
     try: 
         response = (
             supabase_client.table("counseller_profiles")
-            .select("Availability, bookings")
-            .eq("user_id",counselor_id)
+            .select("Availability, bookings") 
+            .eq("user_id", counselor_id)
             .execute()
         )
 
         if not response.data:
             raise HTTPException(status_code=404, detail="Counsellor profile not found")
 
-        data = response.data
-        bookings = data.get("bookings") or []
-        availability = data.get("Availability") or []
+        row = response.data[0]
+        bookings = row.get("bookings") or []
+        availability = row.get("Availability") or []
 
         if isinstance(availability, dict):
             availability = [availability]
+        if isinstance(bookings, dict):
+            bookings = [bookings]
 
         booked_ids = {b["id"] for b in bookings if isinstance(b, dict) and "id" in b}
-        
+
         unbooked_slots = [
-            slot for slot in availability 
+            slot for slot in availability
             if isinstance(slot, dict) and slot.get("id") not in booked_ids
         ]
-        
+
         return unbooked_slots
 
 
