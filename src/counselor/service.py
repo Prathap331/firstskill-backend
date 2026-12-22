@@ -13,10 +13,6 @@ async def get_all_counselors():
 
 
 
-
-
-
-
 async def get_counselors_availability(counselor_id:str):
 
     try: 
