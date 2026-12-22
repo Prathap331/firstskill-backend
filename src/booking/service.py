@@ -4,8 +4,6 @@ from fastapi import HTTPException
 
 def create_booking(req:BookingSession) -> dict:
     
-    print(req)
-       
     supabase_client.table("bookings").insert({
         "help_with": req.HelpWith,
         "user_about": req.about.model_dump(),

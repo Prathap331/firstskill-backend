@@ -12,6 +12,7 @@ class Psychologist(BaseModel):
     psychologistId: str | None = None
 
 class SlotTime(BaseModel):
+    id : str | None = None
     from_time : str | None = None
     to_time : str | None = None
 
