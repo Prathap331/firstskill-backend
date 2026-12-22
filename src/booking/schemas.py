@@ -21,4 +21,4 @@ class BookingSession(BaseModel):
     psychologist: Psychologist
     time: SlotTime
     psychologist_id: str
-    userId: str
+    user_id: str
