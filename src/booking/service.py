@@ -12,7 +12,7 @@ def create_booking(req:BookingSession) -> dict:
         "time" : req.time.model_dump(),
         "psychologist" : req.psychologist.model_dump(),
         "psychologist_id" : req.psychologist_id,
-        "userId": req.userId
+        "user_id": req.userId
     }).execute()
 
     profile_res = (
@@ -34,7 +34,7 @@ def create_booking(req:BookingSession) -> dict:
         "time" : req.time,
         "psychologist" : req.psychologist,
         "psychologist_id" : req.psychologist_id,
-        "userId": req.userId
+        "user_id": req.userId
     })
 
     supabase_client.table("user_profiles").update({
