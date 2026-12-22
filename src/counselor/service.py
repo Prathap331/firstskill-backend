@@ -31,15 +31,19 @@ async def get_counselors_availability(counselor_id:str):
             raise HTTPException(status_code=404, detail="Counsellor profile not found")
 
         data = response.data
-        bookings = data.get("bookings") or {}
-        availability = data.get("Availability") or {}
+        bookings = data.get("bookings") or []
+        availability = data.get("Availability") or []
 
-        booked_ids =  {b["id"] for b in bookings if "id" in b}
+        if isinstance(availability, dict):
+            availability = [availability]
 
+        booked_ids = {b["id"] for b in bookings if isinstance(b, dict) and "id" in b}
+        
         unbooked_slots = [
-            slot for slot in availability if slot.get("id") not in booked_ids
-        ] 
-
+            slot for slot in availability 
+            if isinstance(slot, dict) and slot.get("id") not in booked_ids
+        ]
+        
         return unbooked_slots
 
 
