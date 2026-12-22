@@ -6,9 +6,16 @@ from src.counselor.router import router as counselor_router
 
 app = FastAPI()
 
+origins = [
+    "https://firstskill.in",
+    "https://www.firstskill.in",
+    "http://localhost:5173",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://firstskill.in/","http://localhost:5173/"],
+    allow_origins=origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
