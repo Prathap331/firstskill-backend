@@ -16,12 +16,21 @@ def create_order(req:CreateOrderRequest):
    
     print("creating order...")
    
-    rzp_order = rzp.order.create({"amount":req.amount, "currency": "INR","payment_capture": 1})
+    amount = int(round(req.amount * 100))
+
+    if amount < 100:
+        raise HTTPException(
+            status_code=400,
+            detail="Minimum payment amount is ₹1"
+        )
+
+
+    rzp_order = rzp.order.create({"amount": amount , "currency": "INR","payment_capture": 1})
    
     supabase_client.table("payments").insert({
         "order_id": rzp_order["id"],
         "user_id": req.userId,
-        "amount": req.amount,
+        "amount": amount,
         "currency": "INR",
         "status": "created"
     }).execute()
