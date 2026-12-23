@@ -1,38 +1,43 @@
 from src.dbconfig import supabase_client
 from src.booking.schemas import BookingSession
 from fastapi import HTTPException
-from google.oauth2.credentials import Credentials
+from dotenv import load_dotenv
+from google.oauth2 import service_account
 from googleapiclient.discovery import build
 import os
-from dotenv import load_dotenv
 
 load_dotenv()
 
-GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
-GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
-GOOGLE_REFRESH_TOKEN = os.getenv("GOOGLE_REFRESH_TOKEN")
+SCOPES = [
+    "https://www.googleapis.com/auth/calendar.events"
+]
+
+SERVICE_ACCOUNT_FILE = os.getenv(
+    "GOOGLE_SERVICE_ACCOUNT_FILE"
+)
 
 def add_to_google_calendar(
     from_time: str,
     to_time: str,
     summary: str,
     description: str,
-    user_email: str
+    user_email: str,
+    counsellor_email: str
 ) -> str:
 
-    creds = Credentials(
-        token=None,
-        refresh_token=GOOGLE_REFRESH_TOKEN,
-        token_uri="https://oauth2.googleapis.com/token",
-        client_id=GOOGLE_CLIENT_ID,
-        client_secret=GOOGLE_CLIENT_SECRET,
-        scopes=["https://www.googleapis.com/auth/calendar.events"],
+    credentials = service_account.Credentials.from_service_account_file(
+        SERVICE_ACCOUNT_FILE,
+        scopes=SCOPES
+    )
+
+    delegated_credentials = credentials.with_subject(
+        counsellor_email
     )
 
     service = build(
         "calendar",
         "v3",
-        credentials=creds,
+        credentials=delegated_credentials,
         cache_discovery=False
     )
 
@@ -41,13 +46,15 @@ def add_to_google_calendar(
         "description": description,
         "start": {
             "dateTime": from_time,
+            "timeZone": "Asia/Kolkata"
         },
         "end": {
             "dateTime": to_time,
+            "timeZone": "Asia/Kolkata"
         },
         "attendees": [
             {"email": user_email}
-        ],
+        ]
     }
 
     created_event = service.events().insert(
@@ -58,7 +65,11 @@ def add_to_google_calendar(
 
     return created_event.get("htmlLink")
 
+
+
+
 def create_booking(req: BookingSession) -> dict:
+    
     profile_res = (
         supabase_client.table("user_profiles")
         .select("bookings, email")
