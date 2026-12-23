@@ -12,33 +12,40 @@ rzp = razorpay.Client(auth=(os.environ.get("RAZORPAY_KEY_ID"), os.environ.get("R
 
 WEBHOOK_SECRET = os.environ.get("RAZORPAY_WEBHOOK_SECRET")
 
-def create_order(req:CreateOrderRequest):
-   
-    print("creating order...")
-   
-    amount = int(round(req.amount * 100))
 
-    if amount < 100:
+def create_order(req: CreateOrderRequest):
+
+    print("creating order...")
+
+    amount_inr = req.amount
+
+    amount_paise = int(round(amount_inr * 100))
+
+    if amount_paise < 100:
         raise HTTPException(
             status_code=400,
             detail="Minimum payment amount is ₹1"
         )
 
+    rzp_order = rzp.order.create({
+        "amount": amount_paise,
+        "currency": "INR",
+        "payment_capture": 1
+    })
 
-    rzp_order = rzp.order.create({"amount": amount , "currency": "INR","payment_capture": 1})
-   
     supabase_client.table("payments").insert({
         "order_id": rzp_order["id"],
         "user_id": req.userId,
-        "amount": amount,
+        "amount": amount_inr,
         "currency": "INR",
         "status": "created"
     }).execute()
 
     return {
         "order_id": rzp_order["id"],
-        "amount": rzp_order["amount"],
-        "currency": rzp_order["currency"],
+        "amount": amount_inr,
+        "amount_paise": rzp_order["amount"],
+        "currency": "INR",
         "status": "created"
     }
 
